@@ -1,5 +1,7 @@
 from __future__ import annotations
 import math
+import heqpq
+
 
 class Airport_Data:
 	def __init__(self, longitude, latitude, iata):
@@ -52,3 +54,31 @@ class State:
 		radius_of_earth_km = 6371
 		
 		return int(round(c * radius_of_earth_km))
+
+class Brute_Force_Solver:
+	def __init__(self, open : Open, closed : Closed, target : State):
+		self.open = open
+		self.closed = closed
+		self.target = target
+
+	def dijkstra(self, src):
+		self.open.add(0, src)		
+		while self.open:
+			d, node = self.open.pop()
+			if node in self.closed:
+				continue
+			self.closed.add(node)
+		    # Traverse adjacent vertices
+			for child in node.children():
+		        weight = State.haversine(node, child)
+			# Update distance if a shorter path is found
+				if math.dist[child] > d + weight:
+					dist[child] = d + weight
+					heapq.heappush(pq, (dist[child], child))
+		return dist
+
+
+	
+
+	
+	

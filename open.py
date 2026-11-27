@@ -6,7 +6,7 @@ class Open:
 	def __init__(self):
 		self.heap : list[tuple[int, State]] = []
 		
-	def push(self, state : State, distance : int):
+	def push(self, distance : int, state : State):
 		heapq.heappush(self.heap, (distance, state))
 	
 	def pop(self):
