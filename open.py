@@ -1,18 +1,22 @@
+from __future__ import annotations
 import heapq
-from state import State
+from node import Node
+
 
 class Open:
+	"""A min-heap storing (priority, Node) pairs."""
 
 	def __init__(self):
-		self.heap : list[tuple[int, State]] = []
-		
-	def push(self, distance : int, state : State):
-		heapq.heappush(self.heap, (distance, state))
-	
-	def pop(self):
-		return heapq.heappop(self.heap)
+		self._heap: list[tuple[float, Node]] = []
 
-	def peak(self):
-		return self.heap[0] if self.heap else None
-        
-    
+	def push(self, priority: float, node: Node) -> None:
+		heapq.heappush(self._heap, (priority, node))
+
+	def pop(self) -> Node:
+		return heapq.heappop(self._heap)[1]
+
+	def is_empty(self) -> bool:
+		return len(self._heap) == 0
+
+	def __len__(self) -> int:
+		return len(self._heap)
