@@ -6,10 +6,11 @@ class Node:
 	"""Search node wrapping a State with path cost g and parent pointer.
 	WILL ALSO CONTAIN H"""
 
-	def __init__(self, state: State, g: float, parent: Node | None):
+	def __init__(self, state: State, g: float, parent: Node | None, h: float = 0.0):
 		self.state = state
 		self.g = g
 		self.parent = parent
+		self.h = h
 
 	def __lt__(self, other: Node) -> bool:
 		return self.g < other.g
