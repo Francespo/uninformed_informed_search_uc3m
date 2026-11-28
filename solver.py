@@ -28,7 +28,7 @@ class Solver:
 				child_state : State = State(child_iata)
 
 				if not child_state in self.closed:
-					new_g = node.g + State.haversine(child_state)
+					new_g = node.g + State.haversine(node.state, child_state)
 					self.open.push(new_g, Node(child_state, new_g, node))
 
 		return None
