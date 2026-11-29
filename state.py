@@ -47,8 +47,4 @@ class State:
 		return State.AIRPORT_NEIGHBORS[self.c_iata]
 	
 	def h(self, other : State) -> float:
-		diflat : float = State.get_latitude(self) - State.get_latitude(other)
-		diflong : float = State.get_longitude(self) - State.get_longitude(other)
-		distance : float = math.sqrt((diflat)**2 + (diflong)**2)
-		
-		return distance
+		return State.haversine(self, other)
