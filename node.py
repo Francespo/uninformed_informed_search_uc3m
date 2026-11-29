@@ -1,12 +1,11 @@
 from __future__ import annotations
-from state import State
+from base_state import BaseState
 
 
 class Node:
-	"""Search node wrapping a State with path cost g and parent pointer.
-	WILL ALSO CONTAIN H"""
+	"""Search node wrapping a BaseState with path cost g, heuristic h, and parent pointer."""
 
-	def __init__(self, state: State, g: float, parent: Node | None, h: float = 0.0):
+	def __init__(self, state: BaseState, g: float = 0.0, parent: Node | None = None, h: float = 0.0):
 		self.state = state
 		self.g = g
 		self.parent = parent
@@ -15,12 +14,12 @@ class Node:
 	def __lt__(self, other: Node) -> bool:
 		return self.g < other.g
 
-	def reconstruct_path(self) -> list[str]:
-		"""Return the list of IATA codes from the root to this node."""
-		path = []
-		curr = self
+	def reconstruct_path(self) -> list[BaseState]:
+		"""Return the list of states from the root to this node."""
+		states: list[BaseState] = []
+		curr: Node | None = self
 		while curr is not None:
-			path.append(curr.state.c_iata)
+			states.append(curr.state)
 			curr = curr.parent
-		path.reverse()
-		return path
+		states.reverse()
+		return states
