@@ -25,7 +25,7 @@ class Airport_Data:
 
 class State_12(BaseState):
 	AIRPORT_DATA: dict[str, Airport_Data] = None
-	AIRPORT_NEIGHBORS: dict[str, list[str]] = None
+	AIRPORT_NEIGHBORS: dict[str, list[tuple[str, float]]] = None
 
 	def __init__(self, c_IATA: str):
 		self.c_iata = c_IATA
@@ -45,12 +45,10 @@ class State_12(BaseState):
 		return self == target
 
 	def children(self) -> list[tuple[State_12, float]]:
-		src_data = State_12.AIRPORT_DATA[self.c_iata]
-		succ: list[tuple[State_12, float]] = []
-		for child_iata in State_12.AIRPORT_NEIGHBORS.get(self.c_iata, []):
-			dst_data = State_12.AIRPORT_DATA[child_iata]
-			succ.append((State_12(child_iata), Airport_Data.haversine(src_data, dst_data)))
-		return succ
+		return [
+			(State_12(child_iata), dist)
+			for child_iata, dist in State_12.AIRPORT_NEIGHBORS.get(self.c_iata, [])
+		]
 
 	def h(self, target: BaseState) -> float:
 		return Airport_Data.haversine(

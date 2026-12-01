@@ -7,8 +7,8 @@ from state_3 import Departures, Flight, State_3
 def load_airport_data(
     vertices_path: str | Path = "data/vertices.csv",
     edges_path: str | Path = "data/edges.csv",
-) -> tuple[dict[str, Airport_Data], dict[str, list[str]]]:
-    """Load airport coordinates and neighbor lists from CSV files."""
+) -> tuple[dict[str, Airport_Data], dict[str, list[tuple[str, float]]]]:
+    """Load airport coordinates and neighbor (destination, haversine_km) lists from CSV files."""
     airport_data: dict[str, Airport_Data] = {}
     neighbors_set: dict[str, set[str]] = {}
 
@@ -28,8 +28,12 @@ def load_airport_data(
             destination = row["destination"].strip()
             neighbors_set.setdefault(origin, set()).add(destination)
 
-    airport_neighbors: dict[str, list[str]] = {
-        iata: sorted(dests) for iata, dests in neighbors_set.items()
+    airport_neighbors: dict[str, list[tuple[str, float]]] = {
+        iata: [
+            (dest, Airport_Data.haversine(airport_data[iata], airport_data[dest]))
+            for dest in sorted(dests)
+        ]
+        for iata, dests in neighbors_set.items()
     }
 
     return airport_data, airport_neighbors
@@ -38,7 +42,7 @@ def load_airport_data(
 def populate_state(
     vertices_path: str | Path = "data/vertices.csv",
     edges_path: str | Path = "data/edges.csv",
-) -> tuple[dict[str, Airport_Data], dict[str, list[str]]]:
+) -> tuple[dict[str, Airport_Data], dict[str, list[tuple[str, float]]]]:
     """Populate State_12.AIRPORT_DATA and State_12.AIRPORT_NEIGHBORS from CSV files."""
     airport_data, airport_neighbors = load_airport_data(vertices_path, edges_path)
     State_12.AIRPORT_DATA = airport_data
