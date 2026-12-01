@@ -51,14 +51,14 @@ def main() -> None:
 
 	src_state = State_3(origin_iata, start_sec, is_start=True)
 	target_state = State_3(target_iata, 0)
-	solver = Solver(Open(), Closed(), target_state)
-	goal_node = solver.dijkstra(src_state)
+	solver = Solver(Open(), Closed(), src_state, target_state)
+	found = solver.dijkstra()
 
-	if goal_node is None:
+	if not found:
 		result = "No route found\n"
 	else:
 		flights: list[Flight] = [
-			s.flight for s in goal_node.reconstruct_path()
+			s.flight for s in solver.solution
 			if isinstance(s, State_3) and s.flight is not None
 		]
 		result = "\n".join(

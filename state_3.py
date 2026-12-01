@@ -39,10 +39,18 @@ class Departures:
 		best_elapsed: int | None = None
 
 		for flight in flights:
-			wait_sec = (flight.departure_sec - after_sec) % SECONDS_PER_DAY
-			duration_sec = (flight.landing_sec - flight.departure_sec) % SECONDS_PER_DAY
-			if duration_sec == 0:
-				duration_sec = SECONDS_PER_DAY
+			if flight.departure_sec >= after_sec:
+				wait_sec = flight.departure_sec - after_sec
+			else:
+				# Missed today's departure; wait past midnight until tomorrow's flight
+				wait_sec = (SECONDS_PER_DAY - after_sec) + flight.departure_sec
+
+			if flight.landing_sec > flight.departure_sec:
+				duration_sec = flight.landing_sec - flight.departure_sec
+			else:
+				# Overnight flight across midnight (or full 24h if landing_sec == departure_sec)
+				duration_sec = (SECONDS_PER_DAY - flight.departure_sec) + flight.landing_sec
+
 			elapsed = wait_sec + duration_sec
 			if best_elapsed is None or elapsed < best_elapsed:
 				best_elapsed = elapsed

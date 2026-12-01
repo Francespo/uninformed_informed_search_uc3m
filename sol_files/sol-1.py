@@ -39,14 +39,14 @@ def main() -> None:
 		edges_path=resolve_data_file("edges.csv"),
 	)
 
-	solver = Solver(Open(), Closed(), State_12(target_iata))
-	goal_node = solver.dijkstra(State_12(origin_iata))
+	solver = Solver(Open(), Closed(), State_12(origin_iata), State_12(target_iata))
+	found = solver.dijkstra()
 
-	if goal_node is None:
+	if not found:
 		result = "No route found\n"
 	else:
-		route = " - ".join(s.get_iata() for s in goal_node.reconstruct_path())
-		result = f"{goal_node.g:.2f}\n{route}\n"
+		route = " - ".join(s.get_iata() for s in solver.solution)
+		result = f"{solver.cost:.2f}\n{route}\n"
 
 	print(result, end="")
 	output_path.parent.mkdir(parents=True, exist_ok=True)

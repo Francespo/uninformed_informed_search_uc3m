@@ -1,21 +1,21 @@
 from __future__ import annotations
-from base_state import BaseState
+from node import Node
 
 
 class Closed:
-	"""A hash set of States."""
+	"""Closed list implemented as a hash set of Node objects."""
 
 	def __init__(self):
-		self._items: set[BaseState] = set()
+		self._items: set[Node] = set()
 
-	def add(self, state: BaseState) -> None:
-		self._items.add(state)
+	def add(self, node: Node) -> None:
+		self._items.add(node)
 
-	def contains(self, state: BaseState) -> bool:
-		return state in self._items
+	def contains(self, node: Node) -> bool:
+		return node in self._items
 
-	def __contains__(self, state: BaseState) -> bool:
-		return state in self._items
+	def __contains__(self, node: Node) -> bool:
+		return node in self._items
 
 	def __len__(self) -> int:
 		return len(self._items)
