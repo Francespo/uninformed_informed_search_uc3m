@@ -23,10 +23,10 @@ class Flight:
 class Departures:
 	def __init__(self, flights: list[Flight]):
 		self.flights: dict[tuple[str, str], list[Flight]] = {}
-		for flight in flights:
+		for flight in flights:    #fill dictionary self.flights with flight from source to desitnation
 			key = (flight.source, flight.destination)
 			self.flights.setdefault(key, []).append(flight)
-		for flight_list in self.flights.values():
+		for flight_list in self.flights.values():  #sorts each element in self.flights by landing time
 			flight_list.sort(key=lambda f: f.landing_sec)
 
 	def arriving_soonest(self, source: str, destination: str, after_sec: int) -> tuple[Flight, int] | None:
