@@ -1,4 +1,5 @@
 from __future__ import annotations
+from bisect import bisect_left
 from base_state import BaseState
 
 SECONDS_PER_DAY = 86400
@@ -18,45 +19,63 @@ class Flight:
 		self.departure_sec = departure_sec
 		self.landing_sec = landing_sec
 		self.callsign = callsign
+		if landing_sec > departure_sec:
+			self.duration_sec = landing_sec - departure_sec
+		else:
+			# Overnight flight across midnight (or full 24h if landing_sec == departure_sec)
+			self.duration_sec = (SECONDS_PER_DAY - departure_sec) + landing_sec
 
 
 class Departures:
 	def __init__(self, flights: list[Flight]):
 		self.flights: dict[tuple[str, str], list[Flight]] = {}
-		for flight in flights:    #fill dictionary self.flights with flight from source to desitnation
-			key = (flight.source, flight.destination)
-			self.flights.setdefault(key, []).append(flight)
-		for flight_list in self.flights.values():  #sorts each element in self.flights by landing time
-			flight_list.sort(key=lambda f: f.landing_sec)
+		self._departures: dict[tuple[str, str], list[int]] = {}
+
+		grouped: dict[tuple[str, str], list[Flight]] = {}
+		for flight in flights:
+			grouped.setdefault((flight.source, flight.destination), []).append(flight)
+
+		for key, flight_list in grouped.items():
+			flight_list.sort(key=lambda f: (f.departure_sec, f.duration_sec))
+			kept = self._prune_pareto_inferior(flight_list)
+			self.flights[key] = kept
+			self._departures[key] = [f.departure_sec for f in kept]
+
+	@staticmethod
+	def _prune_pareto_inferior(sorted_flights: list[Flight]) -> list[Flight]:
+		"""Drop pareto-inferior flights overtaken by a later departure (including wrap-around)."""
+		dedup: list[Flight] = []
+		for f in sorted_flights:
+			if not dedup or f.departure_sec != dedup[-1].departure_sec:
+				dedup.append(f)
+
+		min_arr = min(f.departure_sec + f.duration_sec for f in dedup) + SECONDS_PER_DAY
+		kept: list[Flight] = []
+		for f in reversed(dedup):
+			arr = f.departure_sec + f.duration_sec
+			if arr < min_arr:
+				kept.append(f)
+				min_arr = arr
+		kept.reverse()
+		return kept
 
 	def arriving_soonest(self, source: str, destination: str, after_sec: int) -> tuple[Flight, int] | None:
-		"""Return (best_flight, elapsed_seconds_from_after_sec) arriving soonest, but departing after after_sec."""
-		flights = self.flights.get((source, destination), [])
+		"""Return (best_flight, elapsed_seconds_from_after_sec) departing at or after after_sec and arriving soonest."""
+		flights = self.flights.get((source, destination))
 		if not flights:
 			return None
 
-		best_flight: Flight | None = None
-		best_elapsed: int | None = None
+		deps = self._departures[(source, destination)]
+		idx = bisect_left(deps, after_sec)
+		if idx < len(flights):
+			best = flights[idx]
+			wait_sec = best.departure_sec - after_sec
+		else:
+			# Missed today's last departure; take tomorrow's earliest-arriving flight
+			best = flights[0]
+			wait_sec = (SECONDS_PER_DAY - after_sec) + best.departure_sec
 
-		for flight in flights:
-			if flight.departure_sec >= after_sec:
-				wait_sec = flight.departure_sec - after_sec
-			else:
-				#missed today's departure, wait past midnight until tomorrow's flight
-				wait_sec = (SECONDS_PER_DAY - after_sec) + flight.departure_sec
-
-			if flight.landing_sec > flight.departure_sec:
-				duration_sec = flight.landing_sec - flight.departure_sec
-			else:
-				#overnight flight across midnight (or full 24h if landing_sec == departure_sec)
-				duration_sec = (SECONDS_PER_DAY - flight.departure_sec) + flight.landing_sec
-
-			elapsed = wait_sec + duration_sec
-			if best_elapsed is None or elapsed < best_elapsed:
-				best_elapsed = elapsed
-				best_flight = flight
-
-		return (best_flight, best_elapsed) if best_flight is not None and best_elapsed is not None else None
+		return best, wait_sec + best.duration_sec
 
 
 class State_3(BaseState):
